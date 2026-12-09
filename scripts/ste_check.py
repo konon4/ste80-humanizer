@@ -104,6 +104,7 @@ TELLS = [
 ]
 
 BUILTIN_RULES = frozenset({
+    "avoid",
     "contraction",
     "curly-quotes",
     "dash",
@@ -532,11 +533,26 @@ def compare_texts(original: str, rewrite: str) -> list[Finding]:
     return findings
 
 
+def load_avoid(text: str) -> dict[str, str]:
+    """Read your own avoid list: one phrase per line, optional 'phrase -> preferred'. '#' starts a comment."""
+    avoid: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        phrase, _, alt = line.partition("->")
+        phrase = phrase.strip().lower()
+        if phrase:
+            avoid[phrase] = alt.strip()
+    return avoid
+
+
 def check(
     text: str,
     strict: bool,
     select: set[str] | None = None,
     ignore: set[str] | None = None,
+    avoid: dict[str, str] | None = None,
 ) -> list[Finding]:
     f: list[Finding] = []
     suppressions, unknown_directive_rules = parse_suppressions(text)
@@ -596,6 +612,14 @@ def check(
         for word, alt in swaps.items():
             if re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", low):
                 f.append(Finding(no, "word", f"'{word}' -> {alt}", line.strip()[:100]))
+
+    if avoid:
+        for no, line in lines:
+            low = line.lower()
+            for phrase, alt in avoid.items():
+                if re.search(rf"(?<![\w-]){re.escape(phrase)}(?![\w-])", low):
+                    msg = f"avoid '{phrase}'" + (f" -> {alt}" if alt else "")
+                    f.append(Finding(no, "avoid", msg, line.strip()[:100]))
 
     filtered: list[Finding] = []
     for item in f:
@@ -657,6 +681,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--ignore", action="append", default=[], metavar="RULES", help="comma-separated rule names to skip (repeatable)")
     ap.add_argument("--max-findings", type=int, default=0, metavar="N", help="exit 0 unless total findings exceed N (default 0)")
     ap.add_argument("--list-rules", action="store_true", help="print all supported rule names and exit")
+    ap.add_argument("--avoid", metavar="FILE", help="your own phrases to flag, one per line; 'phrase -> preferred' adds a hint")
     ap.add_argument(
         "--compare",
         nargs=2,
@@ -721,11 +746,12 @@ def main(argv: list[str]) -> int:
                 print(f"  {x.line:>4}  {x.rule:<18} {x.message}")
         return 1 if len(findings) > args.max_findings else 0
 
+    avoid = load_avoid(read(args.avoid)) if args.avoid else None
     total = 0
     report = []
     for path in args.files:
         text = read(path)
-        findings = check(text, args.strict, select=select, ignore=ignore)
+        findings = check(text, args.strict, select=select, ignore=ignore, avoid=avoid)
         total += len(findings)
         stats = summary(text)
         if args.json:

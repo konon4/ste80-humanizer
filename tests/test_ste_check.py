@@ -306,3 +306,38 @@ class TestSteCheckCompareFidelity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAvoidList(unittest.TestCase):
+    AVOID = "# domain words\nв рамках -> в, на\nимеет место\nleverage -> use\n\n"
+
+    def test_load_avoid_parses_hints_and_comments(self) -> None:
+        avoid = ste_check.load_avoid(self.AVOID)
+        self.assertEqual(avoid, {"в рамках": "в, на", "имеет место": "", "leverage": "use"})
+
+    def test_avoid_flags_russian_and_english_with_hint(self) -> None:
+        text = "В рамках проекта имеет место задержка.\nWe leverage the cache.\n"
+        findings = ste_check.check(text, False, select={"avoid"}, avoid=ste_check.load_avoid(self.AVOID))
+        messages = sorted(f.message for f in findings)
+        self.assertEqual(messages, ["avoid 'leverage' -> use", "avoid 'в рамках' -> в, на", "avoid 'имеет место'"])
+
+    def test_avoid_respects_word_boundaries(self) -> None:
+        text = "Leverageable code and рамках-like token.\n"
+        findings = ste_check.check(text, False, select={"avoid"}, avoid={"leverage": "", "рамках": ""})
+        self.assertEqual(findings, [])
+
+    def test_without_avoid_list_rule_is_silent(self) -> None:
+        self.assertEqual(ste_check.check("В рамках проекта.\n", False, select={"avoid"}), [])
+
+    def test_cli_avoid_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            avoid_path = Path(tmp) / "avoid.txt"
+            avoid_path.write_text(self.AVOID, encoding="utf-8")
+            text_path = Path(tmp) / "t.md"
+            text_path.write_text("В рамках проекта.\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = ste_check.main([str(text_path), "--avoid", str(avoid_path), "--select", "avoid"])
+            self.assertEqual(rc, 1)
+            self.assertIn("avoid 'в рамках' -> в, на", out.getvalue())
+            self.assertIn("avoid", ste_check.ALL_RULES)

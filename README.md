@@ -135,11 +135,19 @@ Does this email sound like AI? Just tell me, don't rewrite it.
 
 **Fidelity first.** The skill keeps every fact, keeps "may" as "may", keeps "40+" as "40+", adds nothing and flags contradictions in the source. In our tests, this was the clearest difference from a plain prompt (see Tests).
 
+### Your profile: languages, field and terms
+
+Copy [profile.example.md](profile.example.md) to `.ste80/profile.md` in your project, or to `~/.ste80/profile.md` for all projects. Write your languages, your field, your reader, a glossary (keep, prefer, avoid) and a sample of your text. The skill keeps your terms, swaps the variants you list, treats your avoid words as tells and matches your sample.
+
+The checker can flag your own avoid list too. Copy [avoid.example.txt](avoid.example.txt) to `.ste80/avoid.txt` and run:
+
+```bash
+python scripts/ste_check.py --avoid .ste80/avoid.txt draft.md
+```
+
 ### Russian text
 
-The checker and the word lists are for English. On Russian text the skill uses Pass 1 tells that exist in Russian
-(«не X, а Y», closing summary lines, forced triads, long dashes in place of commas, inflated words) and the Pass 2
-structure rules: one idea per sentence, short sentences, active voice, plain words. It does not use the English word lists.
+The English word lists and most checker rules are for English. For Russian, the skill reads the language pack [references/lang/ru.md](references/lang/ru.md): a corpus of Russian AI tells with bad examples, fixes and counterexamples, from [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno) (MIT). It also applies the Pass 2 structure rules: one idea per sentence, short sentences, active voice, plain words. To add another language, see [references/lang/README.md](references/lang/README.md).
 
 Example requests:
 
@@ -260,6 +268,7 @@ What we saw: when the prompt names ASD-STE100, the base model already gets the s
 - Wikipedia, [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup)
 - [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT). Pass 1 follows its 26-pattern catalog and order, with new examples. Its license notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Hacker News discussion of STE skills (July 2026): https://news.ycombinator.com/item?id=49114639
+- Russian language pack: [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno), `neural-slop-corpus.md` (MIT). Its license notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Original skill: `Dodaios/ste80-humanizer` (MIT), removed from GitHub in December 2026. Its copyright notice is kept in [LICENSE](LICENSE).
 
 ## Disclaimer
