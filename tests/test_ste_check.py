@@ -303,11 +303,6 @@ class TestSteCheckCompareFidelity(unittest.TestCase):
                         ste_check.main(argv)
                 self.assertEqual(ctx.exception.code, 2, argv)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestAvoidList(unittest.TestCase):
     AVOID = "# domain words\nв рамках -> в, на\nимеет место\nleverage -> use\n\n"
 
@@ -341,3 +336,6 @@ class TestAvoidList(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("avoid 'в рамках' -> в, на", out.getvalue())
             self.assertIn("avoid", ste_check.ALL_RULES)
+
+if __name__ == "__main__":
+    unittest.main()

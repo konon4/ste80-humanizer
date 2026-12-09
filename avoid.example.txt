@@ -1,6 +1,6 @@
 # Your own avoid list for scripts/ste_check.py --avoid.
-# One phrase per line. "phrase -> preferred" adds a hint. Text after # is a comment.
+# One phrase per line. "phrase -> preferred" adds a hint. A line that starts with # is a comment.
 в рамках -> в, на
 является ключевым
 имеет место -> есть
-leverage -> use
+going forward -> from now on

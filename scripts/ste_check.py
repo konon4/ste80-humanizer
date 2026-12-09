@@ -533,18 +533,82 @@ def compare_texts(original: str, rewrite: str) -> list[Finding]:
     return findings
 
 
+AVOID_SPLIT_RE = re.compile(r"\s*(?:->|\u2192)\s*")
+LIST_MARKER_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+
 def load_avoid(text: str) -> dict[str, str]:
-    """Read your own avoid list: one phrase per line, optional 'phrase -> preferred'. '#' starts a comment."""
+    """Read your own avoid list.
+
+    One phrase per line. 'phrase -> preferred' (or the arrow sign) adds a hint. A line that starts with '#',
+    and text after ' #', is a comment, so 'C#' stays a phrase. List markers ('- ') and a BOM are ignored.
+    If a phrase repeats, the first non-empty hint stays.
+    """
     avoid: dict[str, str] = {}
-    for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if not line:
+    for raw in text.lstrip("\ufeff").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
             continue
-        phrase, _, alt = line.partition("->")
-        phrase = phrase.strip().lower()
-        if phrase:
-            avoid[phrase] = alt.strip()
+        line = re.split(r"\s#", line, maxsplit=1)[0]
+        line = LIST_MARKER_RE.sub("", line).strip()
+        parts = AVOID_SPLIT_RE.split(line, maxsplit=1)
+        phrase = " ".join(parts[0].lower().split())
+        alt = parts[1].strip() if len(parts) > 1 else ""
+        if not phrase:
+            continue
+        if not avoid.get(phrase):
+            avoid[phrase] = alt
     return avoid
+
+
+def _avoid_pattern(phrase: str) -> re.Pattern[str]:
+    """Words of the phrase joined by any whitespace (NBSP, line breaks). Word boundaries only at word edges."""
+    norm = phrase.replace("\u0451", "\u0435")
+    core = r"\s+".join(re.escape(word) for word in norm.split())
+    left = r"(?<![\w-])" if re.match(r"\w", norm) else ""
+    right = r"(?![\w-])" if re.search(r"\w$", norm) else ""
+    return re.compile(left + core + right)
+
+
+def _avoid_findings(text: str, avoid: dict[str, str]) -> list[Finding]:
+    """Search the raw prose by paragraph, so a phrase is found across a hard line break.
+
+    Fenced and indented code, inline code and ste-check comments are not searched. Each table row and each
+    list item is a paragraph of its own. The letter yo counts as ye on both sides.
+    """
+    prose, _ = _scan_blocks(text)
+    paras: list[list[tuple[int, str]]] = []
+    buf: list[tuple[int, str]] = []
+
+    def flush() -> None:
+        nonlocal buf
+        if buf:
+            paras.append(buf)
+            buf = []
+
+    for no, line in prose:
+        if not line.strip() or line.startswith("    "):
+            flush()
+            continue
+        clean = re.sub(r"`[^`]*`", lambda m: " " * len(m.group(0)), line)
+        clean = DIRECTIVE_RE.sub(lambda m: " " * len(m.group(0)), clean)
+        if line.lstrip().startswith("|") or LIST_MARKER_RE.match(line):
+            flush()
+        buf.append((no, clean))
+        if line.lstrip().startswith("|"):
+            flush()
+    flush()
+
+    compiled = [(phrase, alt, _avoid_pattern(phrase)) for phrase, alt in avoid.items()]
+    found: list[Finding] = []
+    for para in paras:
+        low = "\n".join(line for _, line in para).lower().replace("\u0451", "\u0435")
+        for phrase, alt, rx in compiled:
+            for m in rx.finditer(low):
+                no, line = para[low.count("\n", 0, m.start())]
+                msg = f"avoid '{phrase}'" + (f" -> {alt}" if alt else "")
+                found.append(Finding(no, "avoid", msg, line.strip()[:100]))
+    return found
 
 
 def check(
@@ -614,12 +678,7 @@ def check(
                 f.append(Finding(no, "word", f"'{word}' -> {alt}", line.strip()[:100]))
 
     if avoid:
-        for no, line in lines:
-            low = line.lower()
-            for phrase, alt in avoid.items():
-                if re.search(rf"(?<![\w-]){re.escape(phrase)}(?![\w-])", low):
-                    msg = f"avoid '{phrase}'" + (f" -> {alt}" if alt else "")
-                    f.append(Finding(no, "avoid", msg, line.strip()[:100]))
+        f.extend(_avoid_findings(text, avoid))
 
     filtered: list[Finding] = []
     for item in f:
@@ -709,6 +768,10 @@ def main(argv: list[str]) -> int:
 
     select = _parse_cli_rules(args.select, "--select", ap) if args.select else None
     ignore = _parse_cli_rules(args.ignore, "--ignore", ap) if args.ignore else None
+    if args.avoid and args.compare:
+        ap.error("--avoid cannot be combined with --compare")
+    if select is not None and "avoid" in select and not args.avoid:
+        ap.error("--select avoid needs --avoid FILE")
 
     def read(path: str) -> str:
         try:
