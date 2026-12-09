@@ -219,7 +219,7 @@ A person can make any of these choices on purpose. Several tells together are th
 - **Fiction, poetry, speeches, jokes, brand copy.** Pass 1 only if asked. No Pass 2: STE removes voice on purpose.
 - **Contracts, legal and regulatory text.** Do not rewrite. Offer a plain summary next to it.
 - **Code.** Edit prose, comments and docs only.
-- **Other languages.** Do Pass 1 and the structure rules of Pass 2 with that language's plain words. Do not translate. Use the language pack if there is one (see "Your profile and language").
+- **Other languages.** Do Pass 1 and the structure rules of Pass 2. Use that language's plain words. Do not translate. Use the language pack if there is one (see "Your profile and language").
 
 Keep the details that carry the writer's voice: a specific odd detail, mixed feelings, slang and in-jokes, a first-person choice, a real aside or self-correction.
 
