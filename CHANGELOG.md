@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.1.1
+
+- Fork of `Dodaios/ste80-humanizer` (removed from GitHub in December 2026), maintained at `konon4/ste80-humanizer`. Install with `npx skills add konon4/ste80-humanizer`.
+- Removed the promotional line and the third-party install and trending badges from the README.
+- New README section on Russian text, with example requests.
+- The skill text and the checker are the same as in 4.1.0.
+
 ## 4.1.0
 
 - `ste_check.py` has new flags: `--select` and `--ignore` run or skip named rules, `--list-rules` shows all rule names, and `--max-findings N` lets a run with N findings or fewer pass. Contributed by @mvanhorn in #5.

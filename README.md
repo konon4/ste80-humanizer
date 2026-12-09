@@ -1,10 +1,8 @@
 # STE80 Humanizer
 
-[![skills.sh installs](https://skills.sh/b/Dodaios/ste80-humanizer)](https://skills.sh/Dodaios/ste80-humanizer) [![validate](https://github.com/Dodaios/ste80-humanizer/actions/workflows/validate.yml/badge.svg)](https://github.com/Dodaios/ste80-humanizer/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![validate](https://github.com/konon4/ste80-humanizer/actions/workflows/validate.yml/badge.svg)](https://github.com/konon4/ste80-humanizer/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<a href="https://trendshift.io/repositories/346973?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-346973" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/346973/daily?language=Python" alt="Dodaios%2Fste80-humanizer | Trendshift" width="250" height="55"/></a>
-
-Built by the team behind [Dodaios](https://github.com/Dodaios/Dodaios), the open-source assistant that runs your coding agents for you.
+A maintained fork of `Dodaios/ste80-humanizer`, which was removed from GitHub in December 2026. It starts from commit `dc94757` of the original. The skill name and the commands are the same, so an existing install keeps working.
 
 STE80 Humanizer makes AI-written text read like a careful person wrote it, without changing what it says. It combines two methods:
 
@@ -84,16 +82,16 @@ Once installed, the skill answers to `/ste80-humanizer`. It also starts by itsel
 ### Any agent (skills.sh)
 
 ```bash
-npx skills add Dodaios/ste80-humanizer
+npx skills add konon4/ste80-humanizer
 ```
 
 Global install for one agent, or for all of them:
 
 ```bash
-npx skills add Dodaios/ste80-humanizer --global --agent claude-code
-npx skills add Dodaios/ste80-humanizer --global --agent codex
-npx skills add Dodaios/ste80-humanizer --global --agent cursor
-npx skills add Dodaios/ste80-humanizer --global --agent '*'
+npx skills add konon4/ste80-humanizer --global --agent claude-code
+npx skills add konon4/ste80-humanizer --global --agent codex
+npx skills add konon4/ste80-humanizer --global --agent cursor
+npx skills add konon4/ste80-humanizer --global --agent '*'
 ```
 
 Without `--global`, the skill goes into the current project only. The [skills CLI](https://github.com/vercel-labs/skills) from Vercel works with Claude Code, Codex, Cursor, OpenCode and many more agents.
@@ -101,7 +99,7 @@ Without `--global`, the skill goes into the current project only. The [skills CL
 ### Claude Code plugin
 
 ```
-/plugin marketplace add Dodaios/ste80-humanizer
+/plugin marketplace add konon4/ste80-humanizer
 /plugin install ste80-humanizer@ste80-humanizer
 ```
 
@@ -136,6 +134,19 @@ Does this email sound like AI? Just tell me, don't rewrite it.
 **Match your voice.** Add a sample of your own writing. The skill then matches your sentence length, words and punctuation.
 
 **Fidelity first.** The skill keeps every fact, keeps "may" as "may", keeps "40+" as "40+", adds nothing and flags contradictions in the source. In our tests, this was the clearest difference from a plain prompt (see Tests).
+
+### Russian text
+
+The checker and the word lists are for English. On Russian text the skill uses Pass 1 tells that exist in Russian
+(«не X, а Y», closing summary lines, forced triads, long dashes in place of commas, inflated words) and the Pass 2
+structure rules: one idea per sentence, short sentences, active voice, plain words. It does not use the English word lists.
+
+Example requests:
+
+- `Перепиши проще: <текст>`
+- `Убери AI-штампы, остальное не трогай: <текст>` (light mode: removes the tells, keeps the sentence structure)
+- `Звучит ли это как нейронка? Не переписывай, просто скажи: <текст>` (diagnosis only)
+- `Перепиши docs/runbook.md строго по STE` (strict mode for instructions and steps)
 
 ## Pass 1: the 26 AI tells
 
@@ -249,6 +260,7 @@ What we saw: when the prompt names ASD-STE100, the base model already gets the s
 - Wikipedia, [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup)
 - [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT). Pass 1 follows its 26-pattern catalog and order, with new examples. Its license notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Hacker News discussion of STE skills (July 2026): https://news.ycombinator.com/item?id=49114639
+- Original skill: `Dodaios/ste80-humanizer` (MIT), removed from GitHub in December 2026. Its copyright notice is kept in [LICENSE](LICENSE).
 
 ## Disclaimer
 

@@ -11,8 +11,8 @@ description: |
   ASD-STE100 or STE, or wants docs, READMEs, emails, posts or answers tightened.
 license: MIT
 metadata:
-  version: "4.1.0"
-  author: "Dodaios"
+  version: "4.1.1"
+  author: "Dodaios (original), konon4 (fork)"
 ---
 
 # STE80 Humanizer

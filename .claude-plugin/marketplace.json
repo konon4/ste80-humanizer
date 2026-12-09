@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "ste80-humanizer",
   "owner": {
-    "name": "Dodaios",
-    "url": "https://github.com/Dodaios"
+    "name": "konon4",
+    "url": "https://github.com/konon4"
   },
   "description": "Humanizer agent skill built on Karpathy's \"80% of the way to ASD-STE100\" method.",
   "plugins": [
