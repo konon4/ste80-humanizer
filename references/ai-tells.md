@@ -77,7 +77,7 @@ Shapes and punctuation used everywhere, whether the meaning needs them or not.
 
 **Problem:** Ideas come in threes to sound complete. It can be one phrase ("fast, reliable, and scalable"), three parallel examples, or three short facts and a lesson. Check that each item adds a distinct idea. Keep three only when the meaning has three parts. Two or four is fine. If the list is itself a claim in the source (stated values, named features), keep its content in plainer form. Cutting it drops a fact.
 **Before:**
-> The new dashboard is fast, intuitive, and powerful. It brings clarity, speed, and confidence to your team.
+> The new dashboard is fast, intuitive, and powerful. It brings clarity, speed, and confidence to your team. It loads in under a second and shows all alerts on one page.
 **After:**
 > The new dashboard loads in under a second and shows all alerts on one page.
 **Before (paragraph scale):**
@@ -159,9 +159,9 @@ The fact underneath is usually sound. Keep it and remove the dressing.
 **Watch for:** associated with, in association with, connected to, in connection with, linked to, tied to
 **Problem:** The text says two things are connected but not how. "She is associated with the project" hides whether she founded it, maintains it or once filed a bug. Name the relation the source gives. If the source does not say, keep the vague words. Do not invent a role.
 **Before:**
-> The outage was linked to the DNS change, and the team is associated with the platform group.
+> The outage was linked to the DNS change, and the postmortem confirmed the cause. The team is associated with the platform group.
 **After:**
-> The DNS change caused the outage. The team is part of the platform group.
+> The postmortem confirmed that the DNS change caused the outage. The team is part of the platform group.
 
 ### §15. Shallow -ing riders
 

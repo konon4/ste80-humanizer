@@ -4,11 +4,14 @@
 
 - Profile for your languages, field, reader and terms: `.ste80/profile.md` in a project or `~/.ste80/profile.md`. Template: `profile.example.md`. SKILL.md reads it before Pass 1.
 - Language packs in `references/lang/`. First pack: `ru.md`, a corpus of Russian AI tells from fsbtactic-code/pishi-normalno (MIT).
+- The profile section in SKILL.md is shorter and has precedence rules: the project profile replaces the home profile, avoid and prefer apply only to edited prose, keep wins over avoid, and a language pack only adds tells. "How to work" starts with reading the profile.
+- Examples no longer add facts: the dashboard and DNS examples now carry their details in the source text.
+- Removed the STE overview image from a post by Karpathy. The README links to the post.
 - `ste_check.py --avoid FILE` flags your own phrases, with an optional preferred word (`phrase -> preferred`). Rule name: `avoid`. Template: `avoid.example.txt`.
 
 ## 4.1.1
 
-- Fork of `Dodaios/ste80-humanizer` (removed from GitHub in December 2026), maintained at `konon4/ste80-humanizer`. Install with `npx skills add konon4/ste80-humanizer`.
+- Fork of `Dodaios/ste80-humanizer` (the original returned 404 on 9 December 2026; the fork starts from commit `dc94757`, as installed on 8 December 2026), maintained at `konon4/ste80-humanizer`. Install with `npx skills add konon4/ste80-humanizer`.
 - Removed the promotional line and the third-party install and trending badges from the README.
 - New README section on Russian text, with example requests.
 - The skill text and the checker are the same as in 4.1.0.

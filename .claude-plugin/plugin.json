@@ -3,7 +3,7 @@
   "description": "Rewrite AI-sounding text so it reads like a clear, careful human wrote it, using the \"80% of the way to ASD-STE100\" method that Andrej Karpathy shared.",
   "version": "4.2.0",
   "author": {
-    "name": "konon4",
+    "name": "konon4 (fork of Dodaios/ste80-humanizer)",
     "url": "https://github.com/konon4"
   },
   "homepage": "https://github.com/konon4/ste80-humanizer",

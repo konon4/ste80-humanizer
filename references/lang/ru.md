@@ -1,4 +1,4 @@
-<!-- Source: github.com/fsbtactic-code/pishi-normalno, skills/pishi-normalno/references/neural-slop-corpus.md, commit bfcf786. MIT License, Copyright (c) 2026 fsbtactic-code. Not changed. Notice: THIRD_PARTY_NOTICES.md -->
+<!-- Source: github.com/fsbtactic-code/pishi-normalno, skills/pishi-normalno/references/neural-slop-corpus.md, commit bfcf786. MIT License, Copyright (c) 2026 fsbtactic-code. Unchanged except for the source comment on line 1. Notice: THIRD_PARTY_NOTICES.md -->
 
 # Корпус русского нейрослопа
 

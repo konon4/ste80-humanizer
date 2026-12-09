@@ -1,6 +1,6 @@
 # STE80 Humanizer profile
 
-Copy this file to `.ste80/profile.md` in your project, or to `~/.ste80/profile.md` for all projects. Delete the sections you do not need. The skill reads the project file first.
+Copy this file to `.ste80/profile.md` in your project, or to `~/.ste80/profile.md` for all projects. Delete the sections you do not need. The skill uses the project file if it exists, otherwise the home file. The two files do not merge. The checker does not read the profile. For the checker, copy your avoid list to `.ste80/avoid.txt`.
 
 ## Languages
 
@@ -10,13 +10,13 @@ Copy this file to `.ste80/profile.md` in your project, or to `~/.ste80/profile.m
 ## Field and reader
 
 - Field: backend development and DevOps.
-- Reader: product managers without a technical background. Explain a technical term in one short phrase.
+- Reader: product managers without a technical background.
 
 ## Glossary: keep
 
-Do not simplify, translate or swap these terms.
+Do not simplify, translate or swap these terms. You can add an explanation after a colon. The skill uses it for a reader outside the field.
 
-- деплой
+- деплой: выкладка новой версии на сервер
 - A/B test
 - LLM
 

@@ -2,7 +2,7 @@
 
 [![validate](https://github.com/konon4/ste80-humanizer/actions/workflows/validate.yml/badge.svg)](https://github.com/konon4/ste80-humanizer/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A maintained fork of `Dodaios/ste80-humanizer`, which was removed from GitHub in December 2026. It starts from commit `dc94757` of the original. The skill name and the commands are the same, so an existing install keeps working.
+A maintained fork of `Dodaios/ste80-humanizer`. The original repository `Dodaios/ste80-humanizer` returned 404 on 9 December 2026. This fork starts from commit `dc94757`, as installed on 8 December 2026. The skill name and the commands are the same. A copy that you installed under the same name keeps working. To get updates of the fork, install it again from `konon4/ste80-humanizer`.
 
 STE80 Humanizer makes AI-written text read like a careful person wrote it, without changing what it says. It combines two methods:
 
@@ -23,7 +23,7 @@ The goal is text that people read easily. Getting past AI detectors is not a goa
 
 ## Why two passes
 
-Most humanizers only remove phrases. The text loses "Great question!" and "seamless", but it keeps long sentences that carry three ideas, hide the actor and stack hedges. It still reads like AI. You can see it in the worked example in [SKILL.md](SKILL.md):
+Most humanizers only remove phrases. The text loses "Great question!" and "seamless", but it keeps long sentences that carry three ideas, hide the actor and stack hedges. It still reads like AI. You can see it in the worked example in [references/worked-example.md](references/worked-example.md):
 
 | Step | What is left |
 |---|---|
@@ -39,9 +39,7 @@ On 2 October 2026, [Andrej Karpathy posted](https://x.com/karpathy/status/210581
 
 The post then goes up a ladder: diagrams, then HTML pages, then explainer videos. His conclusion is that our work moves "up the abstractions into oversight and understanding". Clear output is the bottleneck, and writing is the first step.
 
-[![Simplified Technical English: overview. Document structure, anatomy of STE sentences, verb forms, dictionary entries, writing rule limits and history.](assets/ste100-overview.png)](assets/ste100-overview.png)
-
-*The STE overview graphic from [Karpathy's post](https://x.com/karpathy/status/2105819303471976479). Click to enlarge. Note: a later fact check found errors in the dictionary panel (D). In ASD-STE100 Issue 9, "approximately" is approved, "TEST" is approved only as a noun (not as a verb), and there is no entry for "in order to". This skill follows Issue 9.*
+Karpathy attached an overview graphic of STE to the post. See the [post](https://x.com/karpathy/status/2105819303471976479) for the image. This skill follows ASD-STE100 Issue 9. In Issue 9, "approximately" is approved, "TEST" is approved only as a noun, and there is no entry for "in order to".
 
 **ASD-STE100** (Simplified Technical English) is from the 1980s aerospace industry. It was made for mechanics whose first language is not English, because a misread step on an aircraft can kill. Its rules:
 
@@ -77,7 +75,7 @@ Both lists are compact tables with a short example. Pass 2 says what changes bet
 
 ## Installation
 
-Once installed, the skill answers to `/ste80-humanizer`. It also starts by itself when you ask to humanize, simplify or de-AI a text, or ask for STE.
+Once installed, the skill answers to `/ste80-humanizer`. If you installed it as a Claude Code plugin, the call is `/ste80-humanizer:ste80-humanizer`. It also starts by itself when you ask to humanize, simplify or de-AI a text, or ask for STE.
 
 ### Any agent (skills.sh)
 
@@ -133,27 +131,29 @@ Does this email sound like AI? Just tell me, don't rewrite it.
 
 **Match your voice.** Add a sample of your own writing. The skill then matches your sentence length, words and punctuation.
 
-**Fidelity first.** The skill keeps every fact, keeps "may" as "may", keeps "40+" as "40+", adds nothing and flags contradictions in the source. In our tests, this was the clearest difference from a plain prompt (see Tests).
+**Fidelity first.** The skill keeps every fact, keeps "may" as "may", keeps "40+" as "40+", adds nothing and flags contradictions in the source. In the tests of the original author (version 4.1.0), this was the clearest difference from a plain prompt (see Tests).
 
 ### Your profile: languages, field and terms
 
 Copy [profile.example.md](profile.example.md) to `.ste80/profile.md` in your project, or to `~/.ste80/profile.md` for all projects. Write your languages, your field, your reader, a glossary (keep, prefer, avoid) and a sample of your text. The skill keeps your terms, swaps the variants you list, treats your avoid words as tells and matches your sample.
 
-The checker can flag your own avoid list too. Copy [avoid.example.txt](avoid.example.txt) to `.ste80/avoid.txt` and run:
+The checker can flag your own avoid list too. Copy [avoid.example.txt](avoid.example.txt) to `.ste80/avoid.txt`. The script is in the skill folder. The list and the draft are in your project. Run this from your project:
 
 ```bash
-python scripts/ste_check.py --avoid .ste80/avoid.txt draft.md
+python ~/.claude/skills/ste80-humanizer/scripts/ste_check.py --avoid .ste80/avoid.txt draft.md
 ```
+
+The agent reads `profile.md`. The checker does not. It reads only the separate `avoid.txt`.
 
 ### Russian text
 
-The English word lists and most checker rules are for English. For Russian, the skill reads the language pack [references/lang/ru.md](references/lang/ru.md): a corpus of Russian AI tells with bad examples, fixes and counterexamples, from [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno) (MIT). It also applies the Pass 2 structure rules: one idea per sentence, short sentences, active voice, plain words. To add another language, see [references/lang/README.md](references/lang/README.md).
+The English word lists and most checker rules are for English. On Cyrillic text, the checker does not count sentence length, and its `dash` rule also fires on a grammatical dash. For Russian, run `--select avoid,semicolon`. The agent checks sentence length. For Russian, the skill reads the language pack [references/lang/ru.md](references/lang/ru.md): a corpus of Russian AI tells with bad examples, fixes and counterexamples, from [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno) (MIT). It also applies the Pass 2 structure rules: one idea per sentence, short sentences, active voice, plain words. To add another language, see [references/lang/README.md](references/lang/README.md).
 
 Example requests:
 
 - `Перепиши проще: <текст>`
-- `Убери AI-штампы, остальное не трогай: <текст>` (light mode: removes the tells, keeps the sentence structure)
-- `Звучит ли это как нейронка? Не переписывай, просто скажи: <текст>` (diagnosis only)
+- `Убери штампы ИИ и разбей самые перегруженные предложения: <текст>` (light mode: removes the tells and splits only the most overloaded sentences)
+- `Какие фразы здесь похожи на штампы ИИ? Покажи их, текст не меняй: <текст>` (diagnosis only)
 - `Перепиши docs/runbook.md строго по STE` (strict mode for instructions and steps)
 
 ## Pass 1: the 26 AI tells
@@ -167,7 +167,7 @@ Example requests:
 | 4 | **Staged run-up** | Let's dive in. Here's what you need to know. | The API allows 100 requests per minute. |
 | 5 | **Arguing with no one** | To be clear, I'm not saying microservices are bad... | We split the billing service out first. |
 | **B. Rhythm by rule** ||||
-| 6 | **Forced triads** | fast, intuitive, and powerful | loads in under a second |
+| 6 | **Forced triads** | It loads in under a second. It is fast, intuitive, and powerful. | It loads in under a second. |
 | 7 | **Repeated openings** (*weak alone*) | It reads... It checks... It starts... | It reads the config and checks the schema. |
 | 8 | **Dashes everywhere** | The migration — which took six weeks — is done. | The migration took six weeks and is done. |
 | 9 | **Stacked qualifiers** (*weak alone*) | could potentially possibly cause | can break |
@@ -176,7 +176,7 @@ Example requests:
 | **C. Inflation and borrowed authority** ||||
 | 12 | **Overused AI words** | leverages a robust caching layer, showcasing... | caches API responses on the device |
 | 13 | **Inflated significance** | marks a pivotal moment in the project's journey | adds a CLI and drops Node 16 |
-| 14 | **Vague association** | The outage was linked to the DNS change. | The DNS change caused the outage. |
+| 14 | **Vague association** | The outage was linked to the DNS change. The postmortem confirmed the cause. | The postmortem confirmed that the DNS change caused the outage. |
 | 15 | **Shallow -ing riders** | ..., highlighting its commitment to accessibility | (cut) |
 | 16 | **Sales language** | our groundbreaking, world-class editor | The editor runs inside VS Code. |
 | 17 | **Borrowed authority** | Experts agree... featured in TechCrunch, Wired... | It was on the front page of Hacker News in May. |
@@ -253,7 +253,7 @@ It is a heuristic, not an AI detector and not a compliance checker.
 
 `evals/` has four cases in the `claude plugin eval` format: a README rewrite, an explanation from scratch, a strict runbook and a casual LinkedIn post that does not mention STE. Run them with `claude plugin eval . --allow-tools Write,Edit,Bash`.
 
-What we saw: when the prompt names ASD-STE100, the base model already gets the style mostly right. The skill made the difference in fidelity. In the LinkedIn rewrite, the run without the skill invented a quote and changed "40+ customers" to "40-odd". The run with the skill kept every fact. In the README rewrite, it kept "you may need to" and flagged a contradiction in the source. These are small tests, so treat them as a hint, not proof.
+What the original author saw in version 4.1.0: when the prompt names ASD-STE100, the base model already gets the style mostly right. The skill made the difference in fidelity. In the LinkedIn rewrite, the run without the skill invented a quote and changed "40+ customers" to "40-odd". The run with the skill kept every fact. In the README rewrite, it kept "you may need to" and flagged a contradiction in the source. These are small tests, so treat them as a hint, not proof.
 
 ## Limits
 
@@ -269,7 +269,7 @@ What we saw: when the prompt names ASD-STE100, the base model already gets the s
 - [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen (MIT). Pass 1 follows its 26-pattern catalog and order, with new examples. Its license notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Hacker News discussion of STE skills (July 2026): https://news.ycombinator.com/item?id=49114639
 - Russian language pack: [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno), `neural-slop-corpus.md` (MIT). Its license notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- Original skill: `Dodaios/ste80-humanizer` (MIT), removed from GitHub in December 2026. Its copyright notice is kept in [LICENSE](LICENSE).
+- Original skill: `Dodaios/ste80-humanizer` (MIT), which returned 404 on 9 December 2026. Its copyright notice is kept in [LICENSE](LICENSE).
 
 ## Disclaimer
 

@@ -28,7 +28,7 @@ SOFTWARE.
 ```
 
 `references/lang/ru.md` is `skills/pishi-normalno/references/neural-slop-corpus.md` from
-fsbtactic-code/pishi-normalno, commit bfcf786, not changed:
+fsbtactic-code/pishi-normalno, commit bfcf786, unchanged except for the source comment on line 1:
 
 ```
 MIT License

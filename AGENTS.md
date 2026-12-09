@@ -6,7 +6,7 @@ This repo is one agent skill, `ste80-humanizer`. `SKILL.md` at the root is the s
 - **Keep the version in sync** in four places: `SKILL.md` (`metadata.version`), the first heading in `CHANGELOG.md`, `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`.
 - **Keep SKILL.md under 500 lines** (Anthropic's limit) and about 3,000 words. SKILL.md holds compact tables. Full entries, long examples and anything for human readers go in `references/` or the README.
 - **Keep the entry format in `references/ai-tells.md`:** Watch for, Problem, Before, After.
-- **Keep LICENSE a plain MIT license.** Keep the blader/humanizer MIT notice in `THIRD_PARTY_NOTICES.md` as long as Pass 1 follows its catalog.
+- **Keep LICENSE a plain MIT license.** Keep the blader/humanizer MIT notice in `THIRD_PARTY_NOTICES.md` as long as Pass 1 follows its catalog. Keep the pishi-normalno notice there as long as `references/lang/ru.md` is in the repo.
 - **Keep SKILL.md and README.md in sync** when you add, remove or rename a tell or a rule. Keep `references/ste80-rules.md` mapped to the S-rules.
 - **Keep `scripts/ste_check.py` in sync** with the tells and words in SKILL.md where a regex can find them.
 - **Do not copy the ASD-STE100 specification or dictionary.** ASD owns the copyright. Paraphrase rules in your own words. Cite only single word pairs.
