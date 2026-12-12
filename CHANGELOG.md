@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.2.1
+
+- `ste_check.py` counts words in any alphabet. Before, a word had to start with a Latin letter, so a Russian sentence had 0 words and no length finding.
+- `ste_check.py` splits sentences before a capital letter of any alphabet, a digit or an opening quote (`"`, `'`, `(`, `«`, `“`, `„`). Before, only a Latin capital started a new sentence, so a Russian paragraph was one sentence.
+- A number with a Russian unit (`10 мин`, `2 ч`, `5 ГБ`, `100 ₽`) counts as one word, and text in guillemets (`«…»`) counts as one word, as quoted text in English does.
+- New tests in `tests/test_ste_check.py` (`TestNonLatinText`), including a check that Latin text gives the same counts as before.
+- README: the note on Russian text now lists the rules to run on Cyrillic text.
+
 ## 4.2.0
 
 - Profile for your languages, field, reader and terms: `.ste80/profile.md` in a project or `~/.ste80/profile.md`. Template: `profile.example.md`. SKILL.md reads it before Pass 1.

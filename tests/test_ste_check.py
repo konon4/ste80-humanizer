@@ -337,5 +337,41 @@ class TestAvoidList(unittest.TestCase):
             self.assertIn("avoid 'в рамках' -> в, на", out.getvalue())
             self.assertIn("avoid", ste_check.ALL_RULES)
 
+
+
+class TestNonLatinText(unittest.TestCase):
+    """Word count and sentence split work for any alphabet, not only Latin (4.2.1)."""
+
+    def test_counts_cyrillic_words(self) -> None:
+        self.assertEqual(ste_check.count_words("Студент сдаёт работу до пятницы."), 5)
+
+    def test_splits_cyrillic_sentences(self) -> None:
+        self.assertEqual(
+            ste_check.sentences("Первое предложение. Второе предложение."),
+            ["Первое предложение.", "Второе предложение."],
+        )
+
+    def test_no_split_before_lowercase(self) -> None:
+        self.assertEqual(len(ste_check.sentences("Это т. е. пример.")), 1)
+
+    def test_split_before_guillemet(self) -> None:
+        self.assertEqual(len(ste_check.sentences("Он сказал. «Да», ответила она.")), 2)
+
+    def test_russian_unit_and_guillemets_count_as_one_word(self) -> None:
+        self.assertEqual(ste_check.count_words("Квиз займёт 10 мин."), 3)
+        self.assertEqual(ste_check.count_words("Откройте «Сроки сдачи заданий» сейчас."), 3)
+
+    def test_long_russian_sentence_is_flagged(self) -> None:
+        long = " ".join(["слово"] * 30) + ".\n"
+        self.assertIn("sentence-length", {f.rule for f in ste_check.check(long, False)})
+        short = "Шлюз проверяет токен.\n"
+        self.assertNotIn("sentence-length", {f.rule for f in ste_check.check(short, False)})
+
+    def test_latin_behaviour_unchanged(self) -> None:
+        self.assertEqual(ste_check.count_words("The gateway examines the token."), 5)
+        self.assertEqual(ste_check.count_words("Use snake_case in v2."), 6)
+        self.assertEqual(ste_check.sentences("One step. two steps. Three."), ["One step. two steps.", "Three."])
+
+
 if __name__ == "__main__":
     unittest.main()

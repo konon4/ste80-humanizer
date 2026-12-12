@@ -171,7 +171,9 @@ PERFECT_RE = re.compile(r"\b(?:has|have|had)\s+(?:not\s+)?(?:been|\w+ed|\w+en|do
 PROGRESSIVE_RE = re.compile(rf"\b{AUX}\s+(?:not\s+)?(\w+ing)\b", re.I)
 MODAL_PASSIVE_RE = re.compile(r"\b(?:can|could|may|might|must|should|shall|will|would)\s+(?:not\s+)?be\s+\w+(?:ed|en)\b", re.I)
 CONTRACTION_RE = re.compile(r"\b\w+(?:n't|'re|'ve|'ll|'d|'m)\b|\b(?:it|that|there|what|here)'s\b", re.I)
-WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\-]*|\d[\w.,:/%-]*")
+# A word starts with a letter of any alphabet ([^\W\d_]), not only Latin: Russian text had 0 words before 4.2.1.
+WORD_RE = re.compile(r"[^\W\d_](?:[^\W\d_]|['\-])*|\d[\w.,:/%-]*")
+SENTENCE_START_PUNCT = "\"'(«“„"
 
 INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)")
@@ -341,14 +343,24 @@ def paragraphs(lines: list[tuple[int, str]]) -> list[tuple[int, str]]:
 
 def sentences(paragraph: str) -> list[str]:
     protected = re.sub(r"\b(e\.g|i\.e|etc|vs|Dr|Mr|Ms|No)\.", lambda m: m.group(0).replace(".", "§"), paragraph)
-    parts = re.split(r"(?<=[.!?:])\s+(?=[A-Z0-9\"'(])", protected)
+    # Split after . ! ? : when the next sentence starts with a capital letter of any alphabet, a digit or an
+    # opening quote. A lowercase start ("т. е. пример") keeps the text in one sentence.
+    parts: list[str] = []
+    start = 0
+    for m in re.finditer(r"(?<=[.!?:])\s+", protected):
+        nxt = protected[m.end():m.end() + 1]
+        if nxt.isupper() or nxt.isdigit() or nxt in SENTENCE_START_PUNCT:
+            parts.append(protected[start:m.start()])
+            start = m.end()
+    parts.append(protected[start:])
     return [p.replace("§", ".").strip() for p in parts if p.strip()]
 
 
 def count_words(sentence: str) -> int:
     s = re.sub(r"\([^)]*\)", " PAREN ", sentence)         # parentheses = 1 word
-    s = re.sub(r"\"[^\"]*\"|“[^”]*”", " QUOTE ", s)        # quoted text = 1 word
-    s = re.sub(r"\b(\d[\d.,]*)\s*(%|ms|s|kb|mb|gb|tb|px|kg|g|m|cm|mm|km|h|min)\b", r"\1", s, flags=re.I)
+    s = re.sub(r"\"[^\"]*\"|“[^”]*”|«[^»]*»", " QUOTE ", s)   # quoted text = 1 word
+    s = re.sub(r"\b(\d[\d.,]*)\s*(%|ms|s|kb|mb|gb|tb|px|kg|g|m|cm|mm|km|h|min"
+               r"|мс|с|мин|ч|кб|мб|гб|тб|кг|г|м|см|мм|км|руб|₽)(?!\w)", r"\1", s, flags=re.I)
     return len(WORD_RE.findall(s))
 
 

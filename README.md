@@ -147,7 +147,7 @@ The agent reads `profile.md`. The checker does not. It reads only the separate `
 
 ### Russian text
 
-The English word lists and most checker rules are for English. On Cyrillic text, the checker does not count sentence length, and its `dash` rule also fires on a grammatical dash. For Russian, run `--select avoid,semicolon`. The agent checks sentence length. For Russian, the skill reads the language pack [references/lang/ru.md](references/lang/ru.md): a corpus of Russian AI tells with bad examples, fixes and counterexamples, from [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno) (MIT). It also applies the Pass 2 structure rules: one idea per sentence, short sentences, active voice, plain words. To add another language, see [references/lang/README.md](references/lang/README.md).
+The English word lists and most checker rules are for English. Since 4.2.1 the checker counts words and splits sentences in any alphabet, so sentence and paragraph length work on Cyrillic text. Its `dash` rule also fires on a grammatical dash. For Russian, run `--select sentence-length,paragraph-length,avoid,semicolon`. For Russian, the skill reads the language pack [references/lang/ru.md](references/lang/ru.md): a corpus of Russian AI tells with bad examples, fixes and counterexamples, from [fsbtactic-code/pishi-normalno](https://github.com/fsbtactic-code/pishi-normalno) (MIT). It also applies the Pass 2 structure rules: one idea per sentence, short sentences, active voice, plain words. To add another language, see [references/lang/README.md](references/lang/README.md).
 
 Example requests:
 
